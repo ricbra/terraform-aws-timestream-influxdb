@@ -3,6 +3,12 @@ variable "name" {
   type        = string
 }
 
+variable "region" {
+  description = "Region where this resource will be managed. Defaults to the Region set in the provider configuration."
+  type        = string
+  default     = null
+}
+
 variable "db_instance_type" {
   description = "The type of compute and memory capacity for the instance"
   type        = string
@@ -95,11 +101,17 @@ variable "log_delivery_configuration" {
   default = null
 }
 
-# variable "failover_mode" {
-#   description = "Specifies the behavior of failure recovery when the primary node of the cluster fails. Valid options are: 'AUTOMATIC' and 'NO_FAILOVER'."
-#   type        = string
-#   default     = null
-# }
+variable "db_parameter_group_identifier" {
+  description = "ID of the DB parameter group assigned to your cluster. This argument is updatable. If added to an existing Timestream for InfluxDB cluster or given a new value, will cause an in-place update to the cluster."
+  type        = string
+  default     = null
+}
+
+variable "failover_mode" {
+  description = "Specifies the behavior of failure recovery when the primary node of the cluster fails. Valid options are: 'AUTOMATIC' and 'NO_FAILOVER'."
+  type        = string
+  default     = null
+}
 
 variable "network_type" {
   description = "Specifies whether the network type of the Timestream for InfluxDB cluster is IPV4, which can communicate over IPv4 protocol only, or DUAL, which can communicate over both IPv4 and IPv6 protocols."

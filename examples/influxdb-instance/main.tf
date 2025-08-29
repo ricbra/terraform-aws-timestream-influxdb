@@ -8,7 +8,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 5.91.0"
+      version = ">= 6.11.0"
     }
   }
 }
@@ -30,13 +30,13 @@ data "aws_subnets" "all" {
 #####
 # Security group
 #####
-resource "aws_security_group" "influxdb_instance" {
+resource "aws_security_group" "influxdb" {
   name   = "influxdb-instance-sg"
   vpc_id = data.aws_vpc.default.id
 }
 
-resource "aws_vpc_security_group_ingress_rule" "influxdb_instance" {
-  security_group_id = aws_security_group.influxdb_instance.id
+resource "aws_vpc_security_group_ingress_rule" "influxdb" {
+  security_group_id = aws_security_group.influxdb.id
   cidr_ipv4         = "172.31.0.0/16"
   ip_protocol       = "tcp"
   from_port         = 8086
@@ -61,14 +61,14 @@ module "influxdb_instance" {
   password     = "supersecurepassword"
 
   vpc_subnet_ids         = data.aws_subnets.all.ids
-  vpc_security_group_ids = [aws_security_group.influxdb_instance.id]
+  vpc_security_group_ids = [aws_security_group.influxdb.id]
   ingress_cidr_blocks    = ["10.0.0.0/16"]
 
   publicly_accessible = false
 
   log_delivery_configuration = {
     s3_configuration = {
-      bucket_name = aws_s3_bucket.influxdb_instance.id
+      bucket_name = aws_s3_bucket.influxdb.id
       enabled     = true
     }
   }
@@ -82,13 +82,13 @@ module "influxdb_instance" {
 #####
 # s3
 #####
-resource "aws_s3_bucket" "influxdb_instance" {
-  bucket = "influxdb-instance-s3-bucket-test"
+resource "aws_s3_bucket" "influxdb" {
+  bucket = "influxdb-s3-bucket-test"
 
   force_destroy = true
 }
 
-data "aws_iam_policy_document" "influxdb_instance" {
+data "aws_iam_policy_document" "influxdb" {
   statement {
     actions = ["s3:PutObject"]
     principals {
@@ -96,12 +96,12 @@ data "aws_iam_policy_document" "influxdb_instance" {
       identifiers = ["timestream-influxdb.amazonaws.com"]
     }
     resources = [
-      "${aws_s3_bucket.influxdb_instance.arn}/*"
+      "${aws_s3_bucket.influxdb.arn}/*"
     ]
   }
 }
 
-resource "aws_s3_bucket_policy" "influxdb_instance" {
-  bucket = aws_s3_bucket.influxdb_instance.id
-  policy = data.aws_iam_policy_document.influxdb_instance.json
+resource "aws_s3_bucket_policy" "influxdb" {
+  bucket = aws_s3_bucket.influxdb.id
+  policy = data.aws_iam_policy_document.influxdb.json
 }
