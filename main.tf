@@ -62,7 +62,7 @@ resource "aws_timestreaminfluxdb_db_instance" "this" {
 
   publicly_accessible    = var.publicly_accessible
   vpc_subnet_ids         = var.vpc_subnet_ids
-  vpc_security_group_ids = concat([local.internal_security_group], var.vpc_security_group_ids)
+  vpc_security_group_ids = compact(flatten([local.internal_security_group, var.vpc_security_group_ids]))
 
   network_type = var.network_type
   port         = var.port
